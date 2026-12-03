@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>半监督学习 · 一图看懂</title>
+<style>
+  :root {
+    --bg: #0b1029; --card: #171b3a; --border: #2a3060;
+    --text: #e7eaf6; --muted: #8b91b8;
+    --orange: #f6a04d; --blue: #5b8def; --purple: #a06ee1; --green: #3ecf8e; --red: #e06a6a; --pink: #e06a9d;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", system-ui, sans-serif;
+    color: var(--text);
+    background:
+      radial-gradient(900px 420px at 50% -120px, rgba(124, 58, 237, 0.22), transparent 70%),
+      radial-gradient(800px 500px at 85% 110%, rgba(59, 130, 246, 0.14), transparent 70%),
+      var(--bg);
+    min-height: 100vh;
+  }
+  .wrap { max-width: 1000px; margin: 0 auto; padding: 48px 24px 72px; }
+  header { text-align: center; margin-bottom: 26px; }
+  h1 {
+    font-size: 30px; margin: 0 0 10px; letter-spacing: 1px;
+    background: linear-gradient(90deg, #fff, #b9c4ff);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+  .sub { color: var(--muted); font-size: 14px; line-height: 1.8; margin: 0 auto; max-width: 860px; }
+  .sub .no-o { color: var(--orange); font-weight: 700; }
+  .sub .no-g { color: var(--green); font-weight: 700; }
+  .sub .no-p { color: var(--purple); font-weight: 700; }
+  .fig { display: flex; justify-content: center; }
+  .fig svg { max-width: 100%; height: auto; }
+  section {
+    background: var(--card); border: 1px solid var(--border); border-radius: 16px;
+    padding: 24px 28px; margin-top: 26px;
+  }
+  h2 { font-size: 17px; margin: 0 0 10px; color: #fff; }
+  h2 .no { color: var(--purple); margin-right: 8px; }
+  ul { margin: 0; padding-left: 18px; color: #c3c9e8; font-size: 13.5px; line-height: 2; }
+  li strong { color: #e9ecff; }
+  li .o { color: var(--orange); font-weight: 600; }
+  li .g { color: var(--green); font-weight: 600; }
+  li .p { color: var(--purple); font-weight: 600; }
+  li .r { color: var(--red); font-weight: 600; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--border); color: #c3c9e8; line-height: 1.7; }
+  th { color: #fff; font-weight: 600; background: rgba(255,255,255,.03); }
+  tr:last-child td { border-bottom: none; }
+  td:first-child, th:first-child { color: #e9ecff; font-weight: 600; white-space: nowrap; }
+  .tip {
+    margin-top: 26px; font-size: 13px; line-height: 1.7;
+    padding: 12px 16px; border-radius: 10px;
+    background: rgba(246, 160, 77, 0.08); color: #f2b57c; border: 1px solid rgba(246, 160, 77, 0.3);
+  }
+  .nav { margin-top: 28px; text-align: center; font-size: 13px; }
+  .nav a { color: #93b4f5; text-decoration: none; margin: 0 10px; }
+  .nav a:hover { text-decoration: underline; }
+  .footer { margin-top: 18px; color: #5d6390; font-size: 12px; text-align: center; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>半监督学习 Semi-Supervised Learning</h1>
+    <p class="sub">
+      一句话本质：练习册只有前几页有答案——
+      <span class="no-o">少量有答案</span> ＋ <span class="no-p">大量没答案</span> 一起用 → <span class="no-g">猜伪标签滚雪球，越学越准</span>。
+    </p>
+  </header>
+
+  <div class="fig">
+  <svg xmlns="http://www.w3.org/2000/svg" width="900" height="430" viewBox="0 0 900 430" font-family="-apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif">
+  <defs>
+    <marker id="mm-arrO" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0,0 L7,3.5 L0,7 z" fill="#f6a04d"/></marker>
+    <marker id="mm-arrG" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0,0 L7,3.5 L0,7 z" fill="#3ecf8e"/></marker>
+  </defs>
+
+  <rect x="0" y="0" width="900" height="430" rx="16" fill="#0f1433" stroke="#2a3060"/>
+
+  <text x="450" y="40" text-anchor="middle" font-size="11" letter-spacing="2" fill="#8b91b8">半监督学习 ＝ 一点点答案 ＋ 一大堆没答案，两样一起用</text>
+  <line x1="222" y1="36" x2="278" y2="36" stroke="#343b6e"/>
+  <line x1="622" y1="36" x2="678" y2="36" stroke="#343b6e"/>
+
+  <!-- ① 一点真标签＋一堆没标签 -->
+  <rect x="60" y="70" width="220" height="230" rx="14" fill="#1a1f42" stroke="#f6a04d" stroke-opacity="0.55" stroke-width="1.5"/>
+  <text x="170" y="100" text-anchor="middle" font-size="13" font-weight="700" fill="#ffc069">① 一点真标签＋一堆没标签</text>
+  <text x="105" y="148" text-anchor="middle" font-size="26">🐱</text>
+  <rect x="72" y="160" width="66" height="17" rx="5" fill="rgba(246,160,77,.12)" stroke="#f6a04d" stroke-opacity="0.5"/>
+  <text x="105" y="172" text-anchor="middle" font-size="9" fill="#ffc069">真标签·猫</text>
+  <text x="235" y="148" text-anchor="middle" font-size="26">🐶</text>
+  <rect x="202" y="160" width="66" height="17" rx="5" fill="rgba(246,160,77,.12)" stroke="#f6a04d" stroke-opacity="0.5"/>
+  <text x="235" y="172" text-anchor="middle" font-size="9" fill="#ffc069">真标签·狗</text>
+  <text x="85" y="216" text-anchor="middle" font-size="20" opacity="0.75">🐈</text>
+  <text x="120" y="216" text-anchor="middle" font-size="20" opacity="0.75">🐕</text>
+  <text x="155" y="216" text-anchor="middle" font-size="20" opacity="0.75">🐈</text>
+  <text x="190" y="216" text-anchor="middle" font-size="20" opacity="0.75">🐕</text>
+  <text x="225" y="216" text-anchor="middle" font-size="20" opacity="0.75">🐈</text>
+  <rect x="137" y="226" width="66" height="17" rx="5" stroke="#343b6e"/>
+  <text x="170" y="238" text-anchor="middle" font-size="9" fill="#8b91b8">没标签</text>
+  <text x="170" y="274" text-anchor="middle" font-size="10" fill="#8b91b8">真标签只有 100 张（人标，贵）</text>
+  <text x="170" y="292" text-anchor="middle" font-size="10" fill="#8b91b8">没标签 9900 张（干放着）</text>
+
+  <path d="M 292,185 L 344,185" fill="none" stroke="#f6a04d" stroke-width="1.8" marker-end="url(#mm-arrO)"/>
+  <g>
+    <circle r="5" fill="#f6a04d" opacity="0.3"><animateMotion dur="2.2s" begin="0s" repeatCount="indefinite" path="M 292,185 L 342,185"/><animate attributeName="opacity" values="0;0.35;0.35;0" keyTimes="0;0.2;0.8;1" dur="2.2s" begin="0s" repeatCount="indefinite"/></circle>
+    <circle r="2.2" fill="#ffc069"><animateMotion dur="2.2s" begin="0s" repeatCount="indefinite" path="M 292,185 L 342,185"/><animate attributeName="opacity" values="0;1;1;0" keyTimes="0;0.2;0.8;1" dur="2.2s" begin="0s" repeatCount="indefinite"/></circle>
+  </g>
+
+  <!-- ② 先学个大概 → 猜伪标签 -->
+  <rect x="352" y="70" width="220" height="230" rx="14" fill="#1a1f42" stroke="#a06ee1" stroke-opacity="0.55" stroke-width="1.5"/>
+  <text x="462" y="100" text-anchor="middle" font-size="13" font-weight="700" fill="#c4aef5">② 先学个大概 → 猜伪标签</text>
+  <text x="462" y="130" text-anchor="middle" font-size="10.5" fill="#c3c9e8">先用 100 张真标签学个大概</text>
+  <text x="462" y="172" text-anchor="middle" font-size="14">🐈 → 猜：猫 98%</text>
+  <rect x="387" y="190" width="150" height="24" rx="6" fill="rgba(160,110,225,.1)" stroke="#a06ee1" stroke-opacity="0.5"/>
+  <text x="462" y="206" text-anchor="middle" font-size="10.5" fill="#c4aef5">伪标签＝模型猜的答案</text>
+  <text x="462" y="242" text-anchor="middle" font-size="10" fill="#8b91b8">只收把握高的（如 ≥95%）✓</text>
+  <text x="462" y="264" text-anchor="middle" font-size="10" fill="#8b91b8">没把握的先放着 ✗</text>
+
+  <path d="M 584,185 L 636,185" fill="none" stroke="#3ecf8e" stroke-width="1.8" marker-end="url(#mm-arrG)"/>
+  <g>
+    <circle r="5" fill="#3ecf8e" opacity="0.3"><animateMotion dur="2.2s" begin="0.6s" repeatCount="indefinite" path="M 584,185 L 634,185"/><animate attributeName="opacity" values="0;0.35;0.35;0" keyTimes="0;0.2;0.8;1" dur="2.2s" begin="0.6s" repeatCount="indefinite"/></circle>
+    <circle r="2.2" fill="#7fe3b0"><animateMotion dur="2.2s" begin="0.6s" repeatCount="indefinite" path="M 584,185 L 634,185"/><animate attributeName="opacity" values="0;1;1;0" keyTimes="0;0.2;0.8;1" dur="2.2s" begin="0.6s" repeatCount="indefinite"/></circle>
+  </g>
+
+  <!-- ③ 滚雪球 -->
+  <rect x="644" y="70" width="220" height="230" rx="14" fill="#1a1f42" stroke="#3ecf8e" stroke-opacity="0.55" stroke-width="1.5"/>
+  <text x="754" y="100" text-anchor="middle" font-size="13" font-weight="700" fill="#7fe3b0">③ 滚雪球：越学越准</text>
+  <text x="754" y="138" text-anchor="middle" font-size="22">🔁</text>
+  <text x="754" y="166" text-anchor="middle" font-size="10.5" fill="#c3c9e8">伪标签混进练习册 → 再学 → 再猜</text>
+  <circle cx="682" cy="194" r="4.5" fill="#f6a04d"/>
+  <circle cx="698" cy="194" r="4.5" fill="#f6a04d"/>
+  <circle cx="714" cy="194" r="4.5" fill="#a06ee1"/>
+  <circle cx="730" cy="194" r="4.5" fill="#a06ee1"/>
+  <circle cx="746" cy="194" r="4.5" fill="#a06ee1"/>
+  <circle cx="762" cy="194" r="4.5" fill="#a06ee1"/>
+  <circle cx="778" cy="194" r="4.5" fill="#a06ee1"/>
+  <circle cx="794" cy="194" r="4.5" fill="#a06ee1"/>
+  <circle cx="810" cy="194" r="4.5" fill="#a06ee1"/>
+  <circle cx="826" cy="194" r="4.5" fill="#a06ee1"/>
+  <text x="754" y="224" text-anchor="middle" font-size="10.5" fill="#7fe3b0">练习册：100 → 800 → 2000 张…</text>
+  <text x="754" y="248" text-anchor="middle" font-size="10" fill="#8b91b8">橙＝真标签打底，紫＝伪标签滚进来</text>
+  <text x="754" y="270" text-anchor="middle" font-size="10" fill="#8b91b8">1 万张图最终全用上</text>
+
+  <!-- 图例：真标签 vs 伪标签 -->
+  <rect x="60" y="318" width="375" height="58" rx="10" fill="#11163a" stroke="#f6a04d" stroke-opacity="0.4"/>
+  <text x="80" y="343" font-size="11" font-weight="700" fill="#ffc069">真标签＝人标的答案 ✓</text>
+  <text x="80" y="364" font-size="9.5" fill="#8b91b8">100% 靠谱，但标注又贵又慢 → 只能标一点点</text>
+  <rect x="465" y="318" width="375" height="58" rx="10" fill="#11163a" stroke="#a06ee1" stroke-opacity="0.4"/>
+  <text x="485" y="343" font-size="11" font-weight="700" fill="#c4aef5">伪标签＝模型猜的答案</text>
+  <text x="485" y="364" font-size="9.5" fill="#8b91b8">不是标准答案，可能猜错 → 只收把握高的，越滚越多</text>
+
+  <text x="450" y="412" text-anchor="middle" font-size="11" fill="#8b91b8">关键：标注贵、原始数据便宜——<tspan fill="#ffc069" font-weight="600">少量真标签＋海量无标签</tspan>一起用，雪球越滚越大</text>
+  </svg>
+  </div>
+
+  <section>
+    <h2><span class="no">01</span>大白话版</h2>
+    <ul>
+      <li><span class="o">① 一点真标签＋一堆没标签</span>：比如 1 万张猫狗照片，人工只标了 100 张（<strong>真标签</strong>＝人标的答案，又贵又慢），剩下 9900 张没标签干放着。</li>
+      <li><span class="p">② 先学个大概 → 猜伪标签</span>：先用 100 张真标签学个七成水平，再给剩下 9900 张猜「这张大概是猫」——模型猜出来的答案叫<strong>伪标签</strong>，只挑把握高的收下。</li>
+      <li><span class="g">③ 滚雪球，越学越准</span>：伪标签混进练习册再学一遍，学完再猜、再收——雪越滚越大，1 万张图最终全用上。</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2><span class="no">02</span>「滚雪球」的全过程</h2>
+    <ul>
+      <li><span class="o">第 1 轮</span>：100 张真标签训出<strong>七成水平的弱模型</strong>（水平一般，但认「明显的猫」没问题）→ 拿它猜 9900 张没标签的：「是猫，把握 99%」<span class="g">收 ✓</span>、「把握 55%」<span class="r">不收 ✗</span> → 收下 700 张伪标签，练习册 <strong>100 → 800 张</strong>。</li>
+      <li><span class="p">第 2 轮</span>：800 张重训 → 模型变强（八成水平）→ 再猜剩下的图，能猜准的更多 → 又收 1200 张，练习册 <strong>800 → 2000 张</strong>。</li>
+      <li><span class="g">第 3、4 轮…</span>：练习册 100 → 800 → 2000 → 5000 张，模型水平七成 → 八成 → 九成——一小团雪每滚一圈，就粘上更多雪。</li>
+      <li><strong>为什么滚得起来</strong>：弱模型整体一般，但认「最简单的图」很靠谱——先挑软柿子捏：先收简单的，难的等模型变强了再收。</li>
+      <li><span class="r">为什么不设门槛就完蛋</span>：全收的话，猜错的（把狗标成猫）就混进练习册变成「假答案」，模型拿假答案当真答案学 → 错误自我强化，越学越歪。</li>
+    </ul>
+    <div class="fig" style="margin-top:16px">
+    <svg xmlns="http://www.w3.org/2000/svg" width="900" height="210" viewBox="0 0 900 210" font-family="-apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif">
+    <defs>
+      <marker id="mm-arrG2" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0,0 L7,3.5 L0,7 z" fill="#3ecf8e"/></marker>
+    </defs>
+    <rect x="0" y="0" width="900" height="210" rx="16" fill="#0f1433" stroke="#2a3060"/>
+
+    <rect x="350" y="24" width="200" height="44" rx="12" fill="#1a1f42" stroke="#3ecf8e" stroke-opacity="0.55"/>
+    <text x="450" y="51" text-anchor="middle" font-size="11.5" fill="#c3c9e8"><tspan fill="#7fe3b0" font-weight="700">①</tspan> 模型开猜：先挑把握高的</text>
+
+    <rect x="640" y="88" width="200" height="44" rx="12" fill="#1a1f42" stroke="#3ecf8e" stroke-opacity="0.55"/>
+    <text x="740" y="115" text-anchor="middle" font-size="11.5" fill="#c3c9e8"><tspan fill="#7fe3b0" font-weight="700">②</tspan> 收下 → 伪标签进练习册</text>
+
+    <rect x="350" y="152" width="200" height="44" rx="12" fill="#1a1f42" stroke="#3ecf8e" stroke-opacity="0.55"/>
+    <text x="450" y="179" text-anchor="middle" font-size="11.5" fill="#c3c9e8"><tspan fill="#7fe3b0" font-weight="700">③</tspan> 练习册变大 → 重新训练</text>
+
+    <rect x="60" y="88" width="200" height="44" rx="12" fill="#1a1f42" stroke="#3ecf8e" stroke-opacity="0.55"/>
+    <text x="160" y="115" text-anchor="middle" font-size="11.5" fill="#c3c9e8"><tspan fill="#7fe3b0" font-weight="700">④</tspan> 模型更准 → 能猜更难的</text>
+
+    <path d="M 556,52 C 640,58 688,68 708,84" fill="none" stroke="#3ecf8e" stroke-width="1.8" marker-end="url(#mm-arrG2)"/>
+    <g>
+      <circle r="5" fill="#3ecf8e" opacity="0.3"><animateMotion dur="2s" begin="0s" repeatCount="indefinite" path="M 556,52 C 640,58 688,68 706,82"/><animate attributeName="opacity" values="0;0.35;0.35;0" keyTimes="0;0.2;0.8;1" dur="2s" begin="0s" repeatCount="indefinite"/></circle>
+      <circle r="2.2" fill="#7fe3b0"><animateMotion dur="2s" begin="0s" repeatCount="indefinite" path="M 556,52 C 640,58 688,68 706,82"/><animate attributeName="opacity" values="0;1;1;0" keyTimes="0;0.2;0.8;1" dur="2s" begin="0s" repeatCount="indefinite"/></circle>
+    </g>
+
+    <path d="M 708,138 C 686,152 630,162 556,168" fill="none" stroke="#3ecf8e" stroke-width="1.8" marker-end="url(#mm-arrG2)"/>
+    <g>
+      <circle r="5" fill="#3ecf8e" opacity="0.3"><animateMotion dur="2s" begin="0.5s" repeatCount="indefinite" path="M 706,140 C 686,152 630,162 558,166"/><animate attributeName="opacity" values="0;0.35;0.35;0" keyTimes="0;0.2;0.8;1" dur="2s" begin="0.5s" repeatCount="indefinite"/></circle>
+      <circle r="2.2" fill="#7fe3b0"><animateMotion dur="2s" begin="0.5s" repeatCount="indefinite" path="M 706,140 C 686,152 630,162 558,166"/><animate attributeName="opacity" values="0;1;1;0" keyTimes="0;0.2;0.8;1" dur="2s" begin="0.5s" repeatCount="indefinite"/></circle>
+    </g>
+
+    <path d="M 344,168 C 270,162 214,152 192,138" fill="none" stroke="#3ecf8e" stroke-width="1.8" marker-end="url(#mm-arrG2)"/>
+    <g>
+      <circle r="5" fill="#3ecf8e" opacity="0.3"><animateMotion dur="2s" begin="1s" repeatCount="indefinite" path="M 342,166 C 270,162 214,152 194,140"/><animate attributeName="opacity" values="0;0.35;0.35;0" keyTimes="0;0.2;0.8;1" dur="2s" begin="1s" repeatCount="indefinite"/></circle>
+      <circle r="2.2" fill="#7fe3b0"><animateMotion dur="2s" begin="1s" repeatCount="indefinite" path="M 342,166 C 270,162 214,152 194,140"/><animate attributeName="opacity" values="0;1;1;0" keyTimes="0;0.2;0.8;1" dur="2s" begin="1s" repeatCount="indefinite"/></circle>
+    </g>
+
+    <path d="M 192,84 C 214,68 270,58 344,52" fill="none" stroke="#3ecf8e" stroke-width="1.8" marker-end="url(#mm-arrG2)"/>
+    <g>
+      <circle r="5" fill="#3ecf8e" opacity="0.3"><animateMotion dur="2s" begin="1.5s" repeatCount="indefinite" path="M 194,82 C 214,68 270,58 342,54"/><animate attributeName="opacity" values="0;0.35;0.35;0" keyTimes="0;0.2;0.8;1" dur="2s" begin="1.5s" repeatCount="indefinite"/></circle>
+      <circle r="2.2" fill="#7fe3b0"><animateMotion dur="2s" begin="1.5s" repeatCount="indefinite" path="M 194,82 C 214,68 270,58 342,54"/><animate attributeName="opacity" values="0;1;1;0" keyTimes="0;0.2;0.8;1" dur="2s" begin="1.5s" repeatCount="indefinite"/></circle>
+    </g>
+
+    <text x="450" y="103" text-anchor="middle" font-size="22">🔁</text>
+    <text x="450" y="126" text-anchor="middle" font-size="10" fill="#8b91b8">每一圈都更准</text>
+    </svg>
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="no">03</span>关键认知</h2>
+    <ul>
+      <li><strong>为什么需要它</strong>：标答案又贵又慢（医疗影像要专家标），而没答案的数据遍地都是——半监督就是「花小钱标一点，白嫖海量没标的数据」。</li>
+      <li><span class="r">常见误会：伪标签不是全收</span>：只收「猜得最有把握」的（比如把握超过 95%）。瞎猜的全收，等于把自己的错误当真理反复学——<strong>越学越歪</strong>。</li>
+      <li><strong>定位（面试考点）</strong>：介于监督与无监督之间；典型手法是「伪标签 / 自训练（self-training）」，适合标注贵但原始数据多的场景（医疗、语音、工业质检）。</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2><span class="no">04</span>三种学习类型对比</h2>
+    <table>
+      <tr><th>对比项</th><th>监督学习</th><th>半监督学习</th><th>无监督学习</th></tr>
+      <tr><td>数据</td><td>全部有答案</td><td>少量有答案＋大量没答案</td><td>全都没答案</td></tr>
+      <tr><td>类比</td><td>整本带答案的练习册</td><td>只有前几页有答案</td><td>一筐杂物自己整理</td></tr>
+      <tr><td>标注成本</td><td>全量标注，最贵</td><td>只标一点，省钱</td><td>零标注</td></tr>
+      <tr><td>典型场景</td><td>数据好标（猫狗图片）</td><td>标注要专家（医疗影像）</td><td>探索结构（顾客分群）</td></tr>
+    </table>
+  </section>
+
+  <div class="tip">面试一句话：半监督学习＝少量带答案＋大量没答案一起用，靠「猜伪标签」滚雪球越学越准。</div>
+
+  <p class="nav"><a href="../监督学习/监督学习.html">← 监督学习</a><a href="../无监督学习/无监督学习.html">相关笔记：无监督学习 →</a></p>
+  <p class="footer">单文件版：HTML + SMIL 动画（无 JavaScript、无外部依赖），双击即可在浏览器中播放。</p>
+</div>
+</body>
+</html>

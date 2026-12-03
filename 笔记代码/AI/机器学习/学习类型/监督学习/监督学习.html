@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>监督学习 · 一图看懂</title>
+<style>
+  :root {
+    --bg: #0b1029; --card: #171b3a; --border: #2a3060;
+    --text: #e7eaf6; --muted: #8b91b8;
+    --orange: #f6a04d; --purple: #a06ee1; --green: #3ecf8e; --red: #e06a6a;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", system-ui, sans-serif;
+    color: var(--text);
+    background:
+      radial-gradient(900px 420px at 50% -120px, rgba(124, 58, 237, 0.22), transparent 70%),
+      radial-gradient(800px 500px at 85% 110%, rgba(59, 130, 246, 0.14), transparent 70%),
+      var(--bg);
+    min-height: 100vh;
+  }
+  .wrap { max-width: 1000px; margin: 0 auto; padding: 48px 24px 72px; }
+  header { text-align: center; margin-bottom: 26px; }
+  h1 {
+    font-size: 30px; margin: 0 0 10px; letter-spacing: 1px;
+    background: linear-gradient(90deg, #fff, #b9c4ff);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+  .sub { color: var(--muted); font-size: 14px; line-height: 1.8; margin: 0 auto; max-width: 860px; }
+  .sub .no-o { color: var(--orange); font-weight: 700; }
+  .sub .no-g { color: var(--green); font-weight: 700; }
+  .sub .no-p { color: var(--purple); font-weight: 700; }
+  .fig { display: flex; justify-content: center; }
+  .fig svg { max-width: 100%; height: auto; }
+  section {
+    background: var(--card); border: 1px solid var(--border); border-radius: 16px;
+    padding: 24px 28px; margin-top: 26px;
+  }
+  h2 { font-size: 17px; margin: 0 0 10px; color: #fff; }
+  h2 .no { color: var(--purple); margin-right: 8px; }
+  ul { margin: 0; padding-left: 18px; color: #c3c9e8; font-size: 13.5px; line-height: 2; }
+  li strong { color: #e9ecff; }
+  li .o { color: var(--orange); font-weight: 600; }
+  li .g { color: var(--green); font-weight: 600; }
+  li .p { color: var(--purple); font-weight: 600; }
+  li .r { color: var(--red); font-weight: 600; }
+  .tip {
+    margin-top: 26px; font-size: 13px; line-height: 1.7;
+    padding: 12px 16px; border-radius: 10px;
+    background: rgba(246, 160, 77, 0.08); color: #f2b57c; border: 1px solid rgba(246, 160, 77, 0.3);
+  }
+  .nav { margin-top: 28px; text-align: center; font-size: 13px; }
+  .nav a { color: #93b4f5; text-decoration: none; margin: 0 10px; }
+  .nav a:hover { text-decoration: underline; }
+  .footer { margin-top: 18px; color: #5d6390; font-size: 12px; text-align: center; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>监督学习 Supervised Learning</h1>
+    <p class="sub">
+      一句话本质：给模型一本「带答案的练习册」——
+      <span class="no-o">题目＋答案</span> → <span class="no-p">反复做题改错</span> → <span class="no-g">新题也会做</span>。
+    </p>
+  </header>
+
+  <div class="fig">
+  <svg xmlns="http://www.w3.org/2000/svg" width="900" height="360" viewBox="0 0 900 360" font-family="-apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif">
+  <defs>
+    <marker id="mm-arrO" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0,0 L7,3.5 L0,7 z" fill="#f6a04d"/></marker>
+    <marker id="mm-arrG" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0,0 L7,3.5 L0,7 z" fill="#3ecf8e"/></marker>
+  </defs>
+
+  <rect x="0" y="0" width="900" height="360" rx="16" fill="#0f1433" stroke="#2a3060"/>
+
+  <text x="450" y="40" text-anchor="middle" font-size="11" letter-spacing="2" fill="#8b91b8">监督学习 ＝ 用「带标准答案的数据」教模型</text>
+  <line x1="240" y1="36" x2="290" y2="36" stroke="#343b6e"/>
+  <line x1="610" y1="36" x2="660" y2="36" stroke="#343b6e"/>
+
+  <!-- ① 带答案的数据 -->
+  <rect x="60" y="80" width="220" height="190" rx="14" fill="#1a1f42" stroke="#f6a04d" stroke-opacity="0.55" stroke-width="1.5"/>
+  <text x="170" y="114" text-anchor="middle" font-size="13" font-weight="700" fill="#ffc069">① 练习册（题目＋答案）</text>
+  <text x="105" y="168" text-anchor="middle" font-size="34">🐱</text>
+  <text x="105" y="198" text-anchor="middle" font-size="10" fill="#ffc069">答案：猫</text>
+  <text x="235" y="168" text-anchor="middle" font-size="34">🐶</text>
+  <text x="235" y="198" text-anchor="middle" font-size="10" fill="#ffc069">答案：狗</text>
+  <text x="170" y="240" text-anchor="middle" font-size="10" fill="#8b91b8">每张图都提前标好答案（标签）</text>
+
+  <path d="M 292,175 L 344,175" fill="none" stroke="#f6a04d" stroke-width="1.8" marker-end="url(#mm-arrO)"/>
+  <g>
+    <circle r="5" fill="#f6a04d" opacity="0.3"><animateMotion dur="2.2s" begin="0s" repeatCount="indefinite" path="M 292,175 L 342,175"/><animate attributeName="opacity" values="0;0.35;0.35;0" keyTimes="0;0.2;0.8;1" dur="2.2s" begin="0s" repeatCount="indefinite"/></circle>
+    <circle r="2.2" fill="#ffc069"><animateMotion dur="2.2s" begin="0s" repeatCount="indefinite" path="M 292,175 L 342,175"/><animate attributeName="opacity" values="0;1;1;0" keyTimes="0;0.2;0.8;1" dur="2.2s" begin="0s" repeatCount="indefinite"/></circle>
+  </g>
+
+  <!-- ② 模型学习 -->
+  <rect x="352" y="80" width="220" height="190" rx="14" fill="#1a1f42" stroke="#a06ee1" stroke-opacity="0.55" stroke-width="1.5"/>
+  <text x="462" y="114" text-anchor="middle" font-size="13" font-weight="700" fill="#c4aef5">② 模型学习</text>
+  <text x="462" y="156" text-anchor="middle" font-size="12" fill="#c3c9e8">做题 → 对答案 → 改错</text>
+  <text x="462" y="190" text-anchor="middle" font-size="22" fill="#c4aef5">🔁</text>
+  <text x="462" y="222" text-anchor="middle" font-size="10" fill="#8b91b8">同样的动作重复几千遍</text>
+  <text x="462" y="244" text-anchor="middle" font-size="10" fill="#8b91b8">错误越来越少</text>
+
+  <path d="M 584,175 L 636,175" fill="none" stroke="#3ecf8e" stroke-width="1.8" marker-end="url(#mm-arrG)"/>
+  <g>
+    <circle r="5" fill="#3ecf8e" opacity="0.3"><animateMotion dur="2.2s" begin="0.6s" repeatCount="indefinite" path="M 584,175 L 634,175"/><animate attributeName="opacity" values="0;0.35;0.35;0" keyTimes="0;0.2;0.8;1" dur="2.2s" begin="0.6s" repeatCount="indefinite"/></circle>
+    <circle r="2.2" fill="#7fe3b0"><animateMotion dur="2.2s" begin="0.6s" repeatCount="indefinite" path="M 584,175 L 634,175"/><animate attributeName="opacity" values="0;1;1;0" keyTimes="0;0.2;0.8;1" dur="2.2s" begin="0.6s" repeatCount="indefinite"/></circle>
+  </g>
+
+  <!-- ③ 学会新题 -->
+  <rect x="644" y="80" width="220" height="190" rx="14" fill="#1a1f42" stroke="#3ecf8e" stroke-opacity="0.55" stroke-width="1.5"/>
+  <text x="754" y="114" text-anchor="middle" font-size="13" font-weight="700" fill="#7fe3b0">③ 新题也会做</text>
+  <text x="754" y="168" text-anchor="middle" font-size="34">🐈</text>
+  <text x="754" y="200" text-anchor="middle" font-size="11" fill="#7fe3b0">没见过的猫图 → 认出是猫 ✓</text>
+  <text x="754" y="240" text-anchor="middle" font-size="10" fill="#8b91b8">这次没有答案可对，全靠自己</text>
+
+  <text x="450" y="318" text-anchor="middle" font-size="11" fill="#8b91b8">关键只有一点：<tspan fill="#ffc069" font-weight="600">训练数据里每道题都附了标准答案</tspan>，模型靠对答案才知道错没错</text>
+  </svg>
+  </div>
+
+  <section>
+    <h2><span class="no">01</span>大白话版</h2>
+    <ul>
+      <li><span class="o">① 准备练习册</span>：收集很多例子，每个都标好答案（如 1 万张猫狗照片，每张标好「猫」或「狗」）。</li>
+      <li><span class="p">② 做题改错</span>：模型先猜，猜完对答案，错了就调整自己；重复几千遍，错得越来越少。</li>
+      <li><span class="g">③ 上场考试</span>：换一张没见过的新图，模型也能答对——它学到的是规律，不是背答案。</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2><span class="no">02</span>训练过程（逐轮拆解）</h2>
+    <ul>
+      <li><span class="o">准备工作</span>：1 万张标好答案的照片，先留 3000 张当「期末考卷」（测试集），只用 7000 张训练。</li>
+      <li><span class="p">第 1 轮（Epoch）</span>：模型上来纯属乱蒙 → 看图猜「狗」，答案是猫 ✗ → 算「错得多离谱」（损失 Loss）→ 朝让错误变小的方向把参数挪一点点（梯度下降）→ 7000 张全过一遍，准确率约 55%。</li>
+      <li><span class="p">第 10 轮</span>：同样的 7000 张再做一遍 → 常见错误越来越少 → 准确率约 80%。</li>
+      <li><span class="g">第 100 轮</span>：准确率约 97% → 换上没见过的 3000 张考卷 → 也能答对 95%+，毕业 ✓</li>
+      <li><strong>每轮就干三件事</strong>：猜答案（前向传播）→ 对答案算差距（损失函数）→ 改错调参数（反向传播＋梯度下降）。</li>
+      <li><span class="r">一个警惕</span>：只追求把练习册做全对，模型会「背答案」——练习册满分、新题不及格，这叫<strong>过拟合</strong>，所以要用没见过的考卷检验。</li>
+    </ul>
+    <div class="fig" style="margin-top:16px">
+    <svg xmlns="http://www.w3.org/2000/svg" width="900" height="210" viewBox="0 0 900 210" font-family="-apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif">
+    <defs>
+      <marker id="mm-arrP2" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0,0 L7,3.5 L0,7 z" fill="#a06ee1"/></marker>
+    </defs>
+    <rect x="0" y="0" width="900" height="210" rx="16" fill="#0f1433" stroke="#2a3060"/>
+
+    <rect x="350" y="24" width="200" height="44" rx="12" fill="#1a1f42" stroke="#a06ee1" stroke-opacity="0.55"/>
+    <text x="450" y="51" text-anchor="middle" font-size="11.5" fill="#c3c9e8"><tspan fill="#c4aef5" font-weight="700">①</tspan> 看图猜答案（前向传播）</text>
+
+    <rect x="640" y="88" width="200" height="44" rx="12" fill="#1a1f42" stroke="#a06ee1" stroke-opacity="0.55"/>
+    <text x="740" y="115" text-anchor="middle" font-size="11.5" fill="#c3c9e8"><tspan fill="#c4aef5" font-weight="700">②</tspan> 对答案：算错多远（Loss）</text>
+
+    <rect x="350" y="152" width="200" height="44" rx="12" fill="#1a1f42" stroke="#a06ee1" stroke-opacity="0.55"/>
+    <text x="450" y="179" text-anchor="middle" font-size="11.5" fill="#c3c9e8"><tspan fill="#c4aef5" font-weight="700">③</tspan> 调参数改错（梯度下降）</text>
+
+    <rect x="60" y="88" width="200" height="44" rx="12" fill="#1a1f42" stroke="#a06ee1" stroke-opacity="0.55"/>
+    <text x="160" y="115" text-anchor="middle" font-size="11.5" fill="#c3c9e8"><tspan fill="#c4aef5" font-weight="700">④</tspan> 换一张，再来一轮</text>
+
+    <path d="M 556,52 C 640,58 688,68 708,84" fill="none" stroke="#a06ee1" stroke-width="1.8" marker-end="url(#mm-arrP2)"/>
+    <g>
+      <circle r="5" fill="#a06ee1" opacity="0.3"><animateMotion dur="2s" begin="0s" repeatCount="indefinite" path="M 556,52 C 640,58 688,68 706,82"/><animate attributeName="opacity" values="0;0.35;0.35;0" keyTimes="0;0.2;0.8;1" dur="2s" begin="0s" repeatCount="indefinite"/></circle>
+      <circle r="2.2" fill="#c4aef5"><animateMotion dur="2s" begin="0s" repeatCount="indefinite" path="M 556,52 C 640,58 688,68 706,82"/><animate attributeName="opacity" values="0;1;1;0" keyTimes="0;0.2;0.8;1" dur="2s" begin="0s" repeatCount="indefinite"/></circle>
+    </g>
+
+    <path d="M 708,138 C 686,152 630,162 556,168" fill="none" stroke="#a06ee1" stroke-width="1.8" marker-end="url(#mm-arrP2)"/>
+    <g>
+      <circle r="5" fill="#a06ee1" opacity="0.3"><animateMotion dur="2s" begin="0.5s" repeatCount="indefinite" path="M 706,140 C 686,152 630,162 558,166"/><animate attributeName="opacity" values="0;0.35;0.35;0" keyTimes="0;0.2;0.8;1" dur="2s" begin="0.5s" repeatCount="indefinite"/></circle>
+      <circle r="2.2" fill="#c4aef5"><animateMotion dur="2s" begin="0.5s" repeatCount="indefinite" path="M 706,140 C 686,152 630,162 558,166"/><animate attributeName="opacity" values="0;1;1;0" keyTimes="0;0.2;0.8;1" dur="2s" begin="0.5s" repeatCount="indefinite"/></circle>
+    </g>
+
+    <path d="M 344,168 C 270,162 214,152 192,138" fill="none" stroke="#a06ee1" stroke-width="1.8" marker-end="url(#mm-arrP2)"/>
+    <g>
+      <circle r="5" fill="#a06ee1" opacity="0.3"><animateMotion dur="2s" begin="1s" repeatCount="indefinite" path="M 342,166 C 270,162 214,152 194,140"/><animate attributeName="opacity" values="0;0.35;0.35;0" keyTimes="0;0.2;0.8;1" dur="2s" begin="1s" repeatCount="indefinite"/></circle>
+      <circle r="2.2" fill="#c4aef5"><animateMotion dur="2s" begin="1s" repeatCount="indefinite" path="M 342,166 C 270,162 214,152 194,140"/><animate attributeName="opacity" values="0;1;1;0" keyTimes="0;0.2;0.8;1" dur="2s" begin="1s" repeatCount="indefinite"/></circle>
+    </g>
+
+    <path d="M 192,84 C 214,68 270,58 344,52" fill="none" stroke="#a06ee1" stroke-width="1.8" marker-end="url(#mm-arrP2)"/>
+    <g>
+      <circle r="5" fill="#a06ee1" opacity="0.3"><animateMotion dur="2s" begin="1.5s" repeatCount="indefinite" path="M 194,82 C 214,68 270,58 342,54"/><animate attributeName="opacity" values="0;0.35;0.35;0" keyTimes="0;0.2;0.8;1" dur="2s" begin="1.5s" repeatCount="indefinite"/></circle>
+      <circle r="2.2" fill="#c4aef5"><animateMotion dur="2s" begin="1.5s" repeatCount="indefinite" path="M 194,82 C 214,68 270,58 342,54"/><animate attributeName="opacity" values="0;1;1;0" keyTimes="0;0.2;0.8;1" dur="2s" begin="1.5s" repeatCount="indefinite"/></circle>
+    </g>
+
+    <text x="450" y="103" text-anchor="middle" font-size="22">🔁</text>
+    <text x="450" y="126" text-anchor="middle" font-size="10" fill="#8b91b8">每一轮都少错一点</text>
+    </svg>
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="no">03</span>记住这两点就够了</h2>
+    <ul>
+      <li><strong>「监督」＝数据自带标准答案</strong>：不是有人在旁边盯着，而是每道题都附答案，模型靠「对答案」纠错。这是它和无监督学习（没答案）的唯一区别。</li>
+      <li><span class="r">一个提醒</span>：答案标错，模型必学歪——所以监督学习里，<strong>标注质量比模型本身还重要</strong>。</li>
+    </ul>
+  </section>
+
+  <div class="tip">面试一句话：监督学习＝用「题目＋标准答案」的数据训练模型，让它对没见过的新题也能答对。</div>
+
+  <p class="nav"><a href="../无监督学习/无监督学习.html">← 无监督学习</a><a href="../半监督学习/半监督学习.html">半监督学习</a><a href="../强化学习/强化学习.html">强化学习 →</a></p>
+  <p class="footer">单文件版：HTML + SMIL 动画（无 JavaScript、无外部依赖），双击即可在浏览器中播放。</p>
+</div>
+</body>
+</html>

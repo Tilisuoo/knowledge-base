@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>强化学习 · 一图看懂</title>
+<style>
+  :root {
+    --bg: #0b1029; --card: #171b3a; --border: #2a3060;
+    --text: #e7eaf6; --muted: #8b91b8;
+    --orange: #f6a04d; --blue: #5b8def; --purple: #a06ee1; --green: #3ecf8e; --red: #e06a6a; --pink: #e06a9d;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", system-ui, sans-serif;
+    color: var(--text);
+    background:
+      radial-gradient(900px 420px at 50% -120px, rgba(124, 58, 237, 0.22), transparent 70%),
+      radial-gradient(800px 500px at 85% 110%, rgba(59, 130, 246, 0.14), transparent 70%),
+      var(--bg);
+    min-height: 100vh;
+  }
+  .wrap { max-width: 1000px; margin: 0 auto; padding: 48px 24px 72px; }
+  header { text-align: center; margin-bottom: 26px; }
+  h1 {
+    font-size: 30px; margin: 0 0 10px; letter-spacing: 1px;
+    background: linear-gradient(90deg, #fff, #b9c4ff);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+  .sub { color: var(--muted); font-size: 14px; line-height: 1.8; margin: 0 auto; max-width: 860px; }
+  .sub .no-o { color: var(--orange); font-weight: 700; }
+  .sub .no-g { color: var(--green); font-weight: 700; }
+  .sub .no-p { color: var(--purple); font-weight: 700; }
+  .fig { display: flex; justify-content: center; }
+  .fig svg { max-width: 100%; height: auto; }
+  section {
+    background: var(--card); border: 1px solid var(--border); border-radius: 16px;
+    padding: 24px 28px; margin-top: 26px;
+  }
+  h2 { font-size: 17px; margin: 0 0 10px; color: #fff; }
+  h2 .no { color: var(--purple); margin-right: 8px; }
+  ul { margin: 0; padding-left: 18px; color: #c3c9e8; font-size: 13.5px; line-height: 2; }
+  li strong { color: #e9ecff; }
+  li .o { color: var(--orange); font-weight: 600; }
+  li .g { color: var(--green); font-weight: 600; }
+  li .p { color: var(--purple); font-weight: 600; }
+  li .r { color: var(--red); font-weight: 600; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--border); color: #c3c9e8; line-height: 1.7; }
+  th { color: #fff; font-weight: 600; background: rgba(255,255,255,.03); }
+  tr:last-child td { border-bottom: none; }
+  td:first-child, th:first-child { color: #e9ecff; font-weight: 600; white-space: nowrap; }
+  .tip {
+    margin-top: 26px; font-size: 13px; line-height: 1.7;
+    padding: 12px 16px; border-radius: 10px;
+    background: rgba(246, 160, 77, 0.08); color: #f2b57c; border: 1px solid rgba(246, 160, 77, 0.3);
+  }
+  .nav { margin-top: 28px; text-align: center; font-size: 13px; }
+  .nav a { color: #93b4f5; text-decoration: none; margin: 0 10px; }
+  .nav a:hover { text-decoration: underline; }
+  .footer { margin-top: 18px; color: #5d6390; font-size: 12px; text-align: center; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>强化学习 Reinforcement Learning</h1>
+    <p class="sub">
+      一句话本质：像训练小狗——没人告诉它标准动作，
+      <span class="no-o">做对了给零食</span> → <span class="no-p">做错了啥也没有</span> → <span class="no-g">千次试错后，一说就坐</span>。
+    </p>
+  </header>
+
+  <div class="fig">
+  <svg xmlns="http://www.w3.org/2000/svg" width="900" height="430" viewBox="0 0 900 430" font-family="-apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif">
+  <defs>
+    <marker id="mm-arrO" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0,0 L7,3.5 L0,7 z" fill="#f6a04d"/></marker>
+    <marker id="mm-arrP" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0,0 L7,3.5 L0,7 z" fill="#a06ee1"/></marker>
+    <marker id="mm-arrG" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0,0 L7,3.5 L0,7 z" fill="#3ecf8e"/></marker>
+  </defs>
+
+  <rect x="0" y="0" width="900" height="430" rx="16" fill="#0f1433" stroke="#2a3060"/>
+
+  <text x="450" y="40" text-anchor="middle" font-size="11" letter-spacing="2" fill="#8b91b8">强化学习 ＝ 没有标准答案，靠「奖励」边做边学</text>
+  <line x1="240" y1="36" x2="292" y2="36" stroke="#343b6e"/>
+  <line x1="608" y1="36" x2="660" y2="36" stroke="#343b6e"/>
+
+  <!-- 智能体 Agent -->
+  <rect x="90" y="115" width="210" height="130" rx="14" fill="#1a1f42" stroke="#a06ee1" stroke-opacity="0.55" stroke-width="1.5"/>
+  <text x="195" y="148" text-anchor="middle" font-size="13" font-weight="700" fill="#c4aef5">智能体 Agent</text>
+  <text x="195" y="184" text-anchor="middle" font-size="24">🐶</text>
+  <text x="195" y="208" text-anchor="middle" font-size="10" fill="#8b91b8">做决策的：小狗 / 游戏 AI</text>
+  <text x="195" y="226" text-anchor="middle" font-size="10" fill="#8b91b8">看状态 → 选动作</text>
+
+  <!-- 环境 Environment -->
+  <rect x="600" y="115" width="210" height="130" rx="14" fill="#1a1f42" stroke="#f6a04d" stroke-opacity="0.55" stroke-width="1.5"/>
+  <text x="705" y="148" text-anchor="middle" font-size="13" font-weight="700" fill="#ffc069">环境 Environment</text>
+  <text x="705" y="184" text-anchor="middle" font-size="24">🌍</text>
+  <text x="705" y="208" text-anchor="middle" font-size="10" fill="#8b91b8">给反馈的：主人 / 游戏规则</text>
+  <text x="705" y="226" text-anchor="middle" font-size="10" fill="#8b91b8">执行动作 → 给奖励＋新状态</text>
+
+  <!-- 上箭头：动作 -->
+  <text x="450" y="136" text-anchor="middle" font-size="10.5" fill="#c4aef5">动作 Action：「坐下」</text>
+  <path d="M 300,150 L 600,150" fill="none" stroke="#a06ee1" stroke-width="1.8" marker-end="url(#mm-arrP)"/>
+  <g>
+    <circle r="5" fill="#a06ee1" opacity="0.3"><animateMotion dur="2.4s" begin="0s" repeatCount="indefinite" path="M 302,150 L 596,150"/><animate attributeName="opacity" values="0;0.35;0.35;0" keyTimes="0;0.2;0.8;1" dur="2.4s" begin="0s" repeatCount="indefinite"/></circle>
+    <circle r="2.2" fill="#c4aef5"><animateMotion dur="2.4s" begin="0s" repeatCount="indefinite" path="M 302,150 L 596,150"/><animate attributeName="opacity" values="0;1;1;0" keyTimes="0;0.2;0.8;1" dur="2.4s" begin="0s" repeatCount="indefinite"/></circle>
+  </g>
+
+  <!-- 下箭头：奖励 -->
+  <text x="450" y="236" text-anchor="middle" font-size="10.5" fill="#ffc069">奖励 Reward：🦴 ＋1 ＋ 新状态</text>
+  <path d="M 600,214 L 300,214" fill="none" stroke="#f6a04d" stroke-width="1.8" marker-end="url(#mm-arrO)"/>
+  <g>
+    <circle r="5" fill="#f6a04d" opacity="0.3"><animateMotion dur="2.4s" begin="0.7s" repeatCount="indefinite" path="M 598,214 L 304,214"/><animate attributeName="opacity" values="0;0.35;0.35;0" keyTimes="0;0.2;0.8;1" dur="2.4s" begin="0.7s" repeatCount="indefinite"/></circle>
+    <circle r="2.2" fill="#ffc069"><animateMotion dur="2.4s" begin="0.7s" repeatCount="indefinite" path="M 598,214 L 304,214"/><animate attributeName="opacity" values="0;1;1;0" keyTimes="0;0.2;0.8;1" dur="2.4s" begin="0.7s" repeatCount="indefinite"/></circle>
+  </g>
+
+  <text x="450" y="186" text-anchor="middle" font-size="18" opacity="0.85">🔁</text>
+
+  <!-- 试错进步时间线 -->
+  <text x="450" y="292" text-anchor="middle" font-size="11" letter-spacing="2" fill="#8b91b8">试错进步：从「乱动乱跑」到「一说就坐」</text>
+
+  <text x="170" y="330" text-anchor="middle" font-size="24">🐕</text>
+  <text x="170" y="354" text-anchor="middle" font-size="10.5" fill="#8b91b8">第 1 次</text>
+  <text x="170" y="373" text-anchor="middle" font-size="9.5" fill="#8b91b8">乱动乱跑，没吃到零食</text>
+
+  <path d="M 255,324 L 365,324" fill="none" stroke="#3ecf8e" stroke-width="1.8" marker-end="url(#mm-arrG)"/>
+  <g>
+    <circle r="5" fill="#3ecf8e" opacity="0.3"><animateMotion dur="2.2s" begin="1s" repeatCount="indefinite" path="M 255,324 L 362,324"/><animate attributeName="opacity" values="0;0.35;0.35;0" keyTimes="0;0.2;0.8;1" dur="2.2s" begin="1s" repeatCount="indefinite"/></circle>
+    <circle r="2.2" fill="#7fe3b0"><animateMotion dur="2.2s" begin="1s" repeatCount="indefinite" path="M 255,324 L 362,324"/><animate attributeName="opacity" values="0;1;1;0" keyTimes="0;0.2;0.8;1" dur="2.2s" begin="1s" repeatCount="indefinite"/></circle>
+  </g>
+
+  <text x="450" y="330" text-anchor="middle" font-size="24">🐶</text>
+  <text x="450" y="354" text-anchor="middle" font-size="10.5" fill="#8b91b8">第 100 次</text>
+  <text x="450" y="373" text-anchor="middle" font-size="9.5" fill="#8b91b8">偶尔做对，零食变多</text>
+
+  <path d="M 535,324 L 645,324" fill="none" stroke="#3ecf8e" stroke-width="1.8" marker-end="url(#mm-arrG)"/>
+  <g>
+    <circle r="5" fill="#3ecf8e" opacity="0.3"><animateMotion dur="2.2s" begin="1.5s" repeatCount="indefinite" path="M 535,324 L 642,324"/><animate attributeName="opacity" values="0;0.35;0.35;0" keyTimes="0;0.2;0.8;1" dur="2.2s" begin="1.5s" repeatCount="indefinite"/></circle>
+    <circle r="2.2" fill="#7fe3b0"><animateMotion dur="2.2s" begin="1.5s" repeatCount="indefinite" path="M 535,324 L 642,324"/><animate attributeName="opacity" values="0;1;1;0" keyTimes="0;0.2;0.8;1" dur="2.2s" begin="1.5s" repeatCount="indefinite"/></circle>
+  </g>
+
+  <text x="730" y="330" text-anchor="middle" font-size="24">🐶</text>
+  <text x="730" y="354" text-anchor="middle" font-size="10.5" font-weight="700" fill="#7fe3b0">第 1000 次 ✓</text>
+  <text x="730" y="373" text-anchor="middle" font-size="9.5" fill="#8b91b8">一说「坐下」就坐，零食吃到饱</text>
+
+  <text x="450" y="412" text-anchor="middle" font-size="11" fill="#8b91b8">关键：奖励看的是<tspan fill="#ffc069" font-weight="600">长期总奖励</tspan>，不是眼前一步——为了赢整盘棋，AlphaGo 也敢弃子</text>
+  </svg>
+  </div>
+
+  <section>
+    <h2><span class="no">01</span>大白话版</h2>
+    <ul>
+      <li><span class="p">① 智能体做动作</span>：小狗听到「坐下」，先随便做一个动作——第一次肯定是乱猜的。</li>
+      <li><span class="o">② 环境给奖励</span>：做对了，主人给零食（＋1）；做错了，啥也没有（0）。注意：<strong>没有人告诉它「正确动作是什么」</strong>，只有好坏反馈。</li>
+      <li><span class="g">③ 调整策略，再来一遍</span>：哪个动作能吃到零食，下次就更爱做哪个——循环几千遍，从「乱动乱跑」到「一说就坐」。</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2><span class="no">02</span>训练过程（逐轮拆解）</h2>
+    <ul>
+      <li><span class="o">第 1 局（Episode）</span>：听到「坐下」→ 乱做动作：打滚、乱跑、乱叫 → 偶尔蒙对坐下了 → 得到零食 🦴 → 在心里给「听到坐下 → 坐下」记 1 分（动作价值 Q 值）。</li>
+      <li><span class="p">第 10 局</span>：「坐下」得分最高 → 越来越爱做，但留 10% 概率试试别的动作（<strong>探索</strong>），确认没有更赚的；打滚从来没得过分，渐渐不做了。</li>
+      <li><span class="g">第 100 局</span>：一听「坐下」就坐，零食拿到手软 → 策略稳定，毕业 ✓</li>
+      <li><strong>每轮就干三件事</strong>：看状态选动作（策略 Policy）→ 拿奖励（Reward）→ 更新「这动作值多少零食」（Q 值），下次更爱做高分的。</li>
+      <li><span class="r">难点：奖励算到谁头上</span>：赢一盘棋有几十步，奖励只在最后出现——哪步立功、哪步埋雷要往回摊（信用分配）。所以看的是「这步＋以后所有步」的<strong>折扣总奖励</strong>，不是眼前一步。</li>
+    </ul>
+    <div class="fig" style="margin-top:16px">
+    <svg xmlns="http://www.w3.org/2000/svg" width="900" height="210" viewBox="0 0 900 210" font-family="-apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif">
+    <defs>
+      <marker id="mm-arrP2" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0,0 L7,3.5 L0,7 z" fill="#a06ee1"/></marker>
+    </defs>
+    <rect x="0" y="0" width="900" height="210" rx="16" fill="#0f1433" stroke="#2a3060"/>
+
+    <rect x="350" y="24" width="200" height="44" rx="12" fill="#1a1f42" stroke="#a06ee1" stroke-opacity="0.55"/>
+    <text x="450" y="51" text-anchor="middle" font-size="11.5" fill="#c3c9e8"><tspan fill="#c4aef5" font-weight="700">①</tspan> 看状态选动作（偶尔探索）</text>
+
+    <rect x="640" y="88" width="200" height="44" rx="12" fill="#1a1f42" stroke="#a06ee1" stroke-opacity="0.55"/>
+    <text x="740" y="115" text-anchor="middle" font-size="11.5" fill="#c3c9e8"><tspan fill="#c4aef5" font-weight="700">②</tspan> 环境给奖励＋新状态</text>
+
+    <rect x="350" y="152" width="200" height="44" rx="12" fill="#1a1f42" stroke="#a06ee1" stroke-opacity="0.55"/>
+    <text x="450" y="179" text-anchor="middle" font-size="11.5" fill="#c3c9e8"><tspan fill="#c4aef5" font-weight="700">③</tspan> 更新动作价值（Q 值）</text>
+
+    <rect x="60" y="88" width="200" height="44" rx="12" fill="#1a1f42" stroke="#a06ee1" stroke-opacity="0.55"/>
+    <text x="160" y="115" text-anchor="middle" font-size="11.5" fill="#c3c9e8"><tspan fill="#c4aef5" font-weight="700">④</tspan> 策略变好：更爱做高分的</text>
+
+    <path d="M 556,52 C 640,58 688,68 708,84" fill="none" stroke="#a06ee1" stroke-width="1.8" marker-end="url(#mm-arrP2)"/>
+    <g>
+      <circle r="5" fill="#a06ee1" opacity="0.3"><animateMotion dur="2s" begin="0s" repeatCount="indefinite" path="M 556,52 C 640,58 688,68 706,82"/><animate attributeName="opacity" values="0;0.35;0.35;0" keyTimes="0;0.2;0.8;1" dur="2s" begin="0s" repeatCount="indefinite"/></circle>
+      <circle r="2.2" fill="#c4aef5"><animateMotion dur="2s" begin="0s" repeatCount="indefinite" path="M 556,52 C 640,58 688,68 706,82"/><animate attributeName="opacity" values="0;1;1;0" keyTimes="0;0.2;0.8;1" dur="2s" begin="0s" repeatCount="indefinite"/></circle>
+    </g>
+
+    <path d="M 708,138 C 686,152 630,162 556,168" fill="none" stroke="#a06ee1" stroke-width="1.8" marker-end="url(#mm-arrP2)"/>
+    <g>
+      <circle r="5" fill="#a06ee1" opacity="0.3"><animateMotion dur="2s" begin="0.5s" repeatCount="indefinite" path="M 706,140 C 686,152 630,162 558,166"/><animate attributeName="opacity" values="0;0.35;0.35;0" keyTimes="0;0.2;0.8;1" dur="2s" begin="0.5s" repeatCount="indefinite"/></circle>
+      <circle r="2.2" fill="#c4aef5"><animateMotion dur="2s" begin="0.5s" repeatCount="indefinite" path="M 706,140 C 686,152 630,162 558,166"/><animate attributeName="opacity" values="0;1;1;0" keyTimes="0;0.2;0.8;1" dur="2s" begin="0.5s" repeatCount="indefinite"/></circle>
+    </g>
+
+    <path d="M 344,168 C 270,162 214,152 192,138" fill="none" stroke="#a06ee1" stroke-width="1.8" marker-end="url(#mm-arrP2)"/>
+    <g>
+      <circle r="5" fill="#a06ee1" opacity="0.3"><animateMotion dur="2s" begin="1s" repeatCount="indefinite" path="M 342,166 C 270,162 214,152 194,140"/><animate attributeName="opacity" values="0;0.35;0.35;0" keyTimes="0;0.2;0.8;1" dur="2s" begin="1s" repeatCount="indefinite"/></circle>
+      <circle r="2.2" fill="#c4aef5"><animateMotion dur="2s" begin="1s" repeatCount="indefinite" path="M 342,166 C 270,162 214,152 194,140"/><animate attributeName="opacity" values="0;1;1;0" keyTimes="0;0.2;0.8;1" dur="2s" begin="1s" repeatCount="indefinite"/></circle>
+    </g>
+
+    <path d="M 192,84 C 214,68 270,58 344,52" fill="none" stroke="#a06ee1" stroke-width="1.8" marker-end="url(#mm-arrP2)"/>
+    <g>
+      <circle r="5" fill="#a06ee1" opacity="0.3"><animateMotion dur="2s" begin="1.5s" repeatCount="indefinite" path="M 194,82 C 214,68 270,58 342,54"/><animate attributeName="opacity" values="0;0.35;0.35;0" keyTimes="0;0.2;0.8;1" dur="2s" begin="1.5s" repeatCount="indefinite"/></circle>
+      <circle r="2.2" fill="#c4aef5"><animateMotion dur="2s" begin="1.5s" repeatCount="indefinite" path="M 194,82 C 214,68 270,58 342,54"/><animate attributeName="opacity" values="0;1;1;0" keyTimes="0;0.2;0.8;1" dur="2s" begin="1.5s" repeatCount="indefinite"/></circle>
+    </g>
+
+    <text x="450" y="103" text-anchor="middle" font-size="22">🔁</text>
+    <text x="450" y="126" text-anchor="middle" font-size="10" fill="#8b91b8">奖励越攒越多</text>
+    </svg>
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="no">03</span>关键认知</h2>
+    <ul>
+      <li><strong>「强化」＝奖励塑造行为</strong>：它没有标准答案（不同于监督），也不是从现成数据里找结构（不同于无监督）——它靠<strong>和环境互动、边做边试错</strong>来学习，奖励是唯一的老师。</li>
+      <li><span class="r">常见误会：奖励要看「长期总奖励」</span>，不是眼前一步：为了最终的胜利可以牺牲眼前的好处——AlphaGo 敢弃子，就是为了赢整盘棋，而不是每一步都贪吃子。</li>
+      <li><strong>核心难题（面试考点）：探索 vs 利用</strong>——是稳着用已知的好招（利用），还是试试没走过的新路（探索）？典型应用：AlphaGo、机器人控制、游戏 AI、推荐系统。</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2><span class="no">04</span>四种学习类型对比</h2>
+    <table>
+      <tr><th>对比项</th><th>监督学习</th><th>半监督学习</th><th>无监督学习</th><th>强化学习</th></tr>
+      <tr><td>有没有答案</td><td>全有</td><td>少量有</td><td>没有</td><td>没有答案，只有奖励</td></tr>
+      <tr><td>数据从哪来</td><td>现成练习册</td><td>现成数据</td><td>现成数据</td><td>边做边产生（和环境互动）</td></tr>
+      <tr><td>类比</td><td>带答案的练习册</td><td>只有前几页有答案</td><td>一筐杂物自己整理</td><td>训练小狗：做对给零食</td></tr>
+      <tr><td>学习目标</td><td>答对新题</td><td>少标注也有好效果</td><td>发现数据结构</td><td>长期总奖励最大</td></tr>
+      <tr><td>典型应用</td><td>图片分类</td><td>医疗影像</td><td>顾客分群</td><td>AlphaGo、机器人</td></tr>
+    </table>
+  </section>
+
+  <div class="tip">面试一句话：强化学习＝靠奖励边做边学，在试错中把长期总奖励做到最大。</div>
+
+  <p class="nav"><a href="../监督学习/监督学习.html">← 监督学习</a><a href="../无监督学习/无监督学习.html">无监督学习</a><a href="../半监督学习/半监督学习.html">半监督学习 →</a></p>
+  <p class="footer">单文件版：HTML + SMIL 动画（无 JavaScript、无外部依赖），双击即可在浏览器中播放。</p>
+</div>
+</body>
+</html>

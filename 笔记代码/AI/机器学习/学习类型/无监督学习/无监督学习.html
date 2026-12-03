@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>无监督学习 · 一图看懂</title>
+<style>
+  :root {
+    --bg: #0b1029; --card: #171b3a; --border: #2a3060;
+    --text: #e7eaf6; --muted: #8b91b8;
+    --orange: #f6a04d; --blue: #5b8def; --purple: #a06ee1; --green: #3ecf8e; --red: #e06a6a; --pink: #e06a9d;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", system-ui, sans-serif;
+    color: var(--text);
+    background:
+      radial-gradient(900px 420px at 50% -120px, rgba(124, 58, 237, 0.22), transparent 70%),
+      radial-gradient(800px 500px at 85% 110%, rgba(59, 130, 246, 0.14), transparent 70%),
+      var(--bg);
+    min-height: 100vh;
+  }
+  .wrap { max-width: 1000px; margin: 0 auto; padding: 48px 24px 72px; }
+  header { text-align: center; margin-bottom: 26px; }
+  h1 {
+    font-size: 30px; margin: 0 0 10px; letter-spacing: 1px;
+    background: linear-gradient(90deg, #fff, #b9c4ff);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+  .sub { color: var(--muted); font-size: 14px; line-height: 1.8; margin: 0 auto; max-width: 860px; }
+  .sub .no-o { color: var(--orange); font-weight: 700; }
+  .sub .no-g { color: var(--green); font-weight: 700; }
+  .sub .no-p { color: var(--purple); font-weight: 700; }
+  .fig { display: flex; justify-content: center; }
+  .fig svg { max-width: 100%; height: auto; }
+  section {
+    background: var(--card); border: 1px solid var(--border); border-radius: 16px;
+    padding: 24px 28px; margin-top: 26px;
+  }
+  h2 { font-size: 17px; margin: 0 0 10px; color: #fff; }
+  h2 .no { color: var(--purple); margin-right: 8px; }
+  ul { margin: 0; padding-left: 18px; color: #c3c9e8; font-size: 13.5px; line-height: 2; }
+  li strong { color: #e9ecff; }
+  li .o { color: var(--orange); font-weight: 600; }
+  li .g { color: var(--green); font-weight: 600; }
+  li .p { color: var(--purple); font-weight: 600; }
+  li .r { color: var(--red); font-weight: 600; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--border); color: #c3c9e8; line-height: 1.7; }
+  th { color: #fff; font-weight: 600; background: rgba(255,255,255,.03); }
+  tr:last-child td { border-bottom: none; }
+  td:first-child, th:first-child { color: #e9ecff; font-weight: 600; white-space: nowrap; }
+  .tip {
+    margin-top: 26px; font-size: 13px; line-height: 1.7;
+    padding: 12px 16px; border-radius: 10px;
+    background: rgba(246, 160, 77, 0.08); color: #f2b57c; border: 1px solid rgba(246, 160, 77, 0.3);
+  }
+  .nav { margin-top: 28px; text-align: center; font-size: 13px; }
+  .nav a { color: #93b4f5; text-decoration: none; margin: 0 10px; }
+  .nav a:hover { text-decoration: underline; }
+  .footer { margin-top: 18px; color: #5d6390; font-size: 12px; text-align: center; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>无监督学习 Unsupervised Learning</h1>
+    <p class="sub">
+      一句话本质：给模型一筐「没贴标签的杂物」——
+      <span class="no-o">没有答案</span> → <span class="no-p">自己找相似</span> → <span class="no-g">自动分成几堆</span>。
+    </p>
+  </header>
+
+  <div class="fig">
+  <svg xmlns="http://www.w3.org/2000/svg" width="900" height="360" viewBox="0 0 900 360" font-family="-apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif">
+  <defs>
+    <marker id="mm-arrO" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0,0 L7,3.5 L0,7 z" fill="#f6a04d"/></marker>
+    <marker id="mm-arrG" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0,0 L7,3.5 L0,7 z" fill="#3ecf8e"/></marker>
+  </defs>
+
+  <rect x="0" y="0" width="900" height="360" rx="16" fill="#0f1433" stroke="#2a3060"/>
+
+  <text x="450" y="40" text-anchor="middle" font-size="11" letter-spacing="2" fill="#8b91b8">无监督学习 ＝ 数据没有标准答案，模型自己找规律</text>
+  <line x1="232" y1="36" x2="288" y2="36" stroke="#343b6e"/>
+  <line x1="612" y1="36" x2="668" y2="36" stroke="#343b6e"/>
+
+  <!-- ① 没答案的数据 -->
+  <rect x="60" y="80" width="220" height="190" rx="14" fill="#1a1f42" stroke="#f6a04d" stroke-opacity="0.55" stroke-width="1.5"/>
+  <text x="170" y="114" text-anchor="middle" font-size="13" font-weight="700" fill="#ffc069">① 一筐没标签的水果</text>
+  <text x="112" y="160" text-anchor="middle" font-size="26">🍎</text>
+  <text x="168" y="152" text-anchor="middle" font-size="26">🍌</text>
+  <text x="226" y="162" text-anchor="middle" font-size="26">🍇</text>
+  <text x="100" y="204" text-anchor="middle" font-size="26">🍇</text>
+  <text x="222" y="206" text-anchor="middle" font-size="26">🍎</text>
+  <text x="162" y="210" text-anchor="middle" font-size="26">🍌</text>
+  <text x="170" y="246" text-anchor="middle" font-size="10" fill="#8b91b8">每个都没标名字（没有答案）</text>
+
+  <path d="M 292,175 L 344,175" fill="none" stroke="#f6a04d" stroke-width="1.8" marker-end="url(#mm-arrO)"/>
+  <g>
+    <circle r="5" fill="#f6a04d" opacity="0.3"><animateMotion dur="2.2s" begin="0s" repeatCount="indefinite" path="M 292,175 L 342,175"/><animate attributeName="opacity" values="0;0.35;0.35;0" keyTimes="0;0.2;0.8;1" dur="2.2s" begin="0s" repeatCount="indefinite"/></circle>
+    <circle r="2.2" fill="#ffc069"><animateMotion dur="2.2s" begin="0s" repeatCount="indefinite" path="M 292,175 L 342,175"/><animate attributeName="opacity" values="0;1;1;0" keyTimes="0;0.2;0.8;1" dur="2.2s" begin="0s" repeatCount="indefinite"/></circle>
+  </g>
+
+  <!-- ② 模型自己找相似 -->
+  <rect x="352" y="80" width="220" height="190" rx="14" fill="#1a1f42" stroke="#a06ee1" stroke-opacity="0.55" stroke-width="1.5"/>
+  <text x="462" y="114" text-anchor="middle" font-size="13" font-weight="700" fill="#c4aef5">② 模型自己找相似</text>
+  <text x="462" y="152" text-anchor="middle" font-size="11" fill="#c3c9e8">比颜色 · 比形状 · 比大小</text>
+  <text x="462" y="194" text-anchor="middle" font-size="22" fill="#c4aef5">🔍</text>
+  <text x="462" y="228" text-anchor="middle" font-size="10" fill="#8b91b8">像的靠拢，不像的分开</text>
+  <text x="462" y="250" text-anchor="middle" font-size="10" fill="#8b91b8">没答案可对，只比谁和谁像</text>
+
+  <path d="M 584,175 L 636,175" fill="none" stroke="#3ecf8e" stroke-width="1.8" marker-end="url(#mm-arrG)"/>
+  <g>
+    <circle r="5" fill="#3ecf8e" opacity="0.3"><animateMotion dur="2.2s" begin="0.6s" repeatCount="indefinite" path="M 584,175 L 634,175"/><animate attributeName="opacity" values="0;0.35;0.35;0" keyTimes="0;0.2;0.8;1" dur="2.2s" begin="0.6s" repeatCount="indefinite"/></circle>
+    <circle r="2.2" fill="#7fe3b0"><animateMotion dur="2.2s" begin="0.6s" repeatCount="indefinite" path="M 584,175 L 634,175"/><animate attributeName="opacity" values="0;1;1;0" keyTimes="0;0.2;0.8;1" dur="2.2s" begin="0.6s" repeatCount="indefinite"/></circle>
+  </g>
+
+  <!-- ③ 自动分成三堆 -->
+  <rect x="644" y="80" width="220" height="190" rx="14" fill="#1a1f42" stroke="#3ecf8e" stroke-opacity="0.55" stroke-width="1.5"/>
+  <text x="754" y="114" text-anchor="middle" font-size="13" font-weight="700" fill="#7fe3b0">③ 自动分成三堆</text>
+  <ellipse cx="690" cy="150" rx="28" ry="26" fill="none" stroke="#3ecf8e" stroke-opacity="0.4" stroke-dasharray="4 3"/>
+  <ellipse cx="754" cy="150" rx="28" ry="26" fill="none" stroke="#3ecf8e" stroke-opacity="0.4" stroke-dasharray="4 3"/>
+  <ellipse cx="818" cy="150" rx="28" ry="26" fill="none" stroke="#3ecf8e" stroke-opacity="0.4" stroke-dasharray="4 3"/>
+  <text x="679" y="158" text-anchor="middle" font-size="20">🍎</text>
+  <text x="701" y="158" text-anchor="middle" font-size="20">🍎</text>
+  <text x="743" y="158" text-anchor="middle" font-size="20">🍌</text>
+  <text x="765" y="158" text-anchor="middle" font-size="20">🍌</text>
+  <text x="807" y="158" text-anchor="middle" font-size="20">🍇</text>
+  <text x="829" y="158" text-anchor="middle" font-size="20">🍇</text>
+  <text x="690" y="196" text-anchor="middle" font-size="10" fill="#7fe3b0">苹果</text>
+  <text x="754" y="196" text-anchor="middle" font-size="10" fill="#7fe3b0">香蕉</text>
+  <text x="818" y="196" text-anchor="middle" font-size="10" fill="#7fe3b0">葡萄</text>
+  <text x="754" y="228" text-anchor="middle" font-size="10" fill="#8b91b8">模型只说「这三堆互相不像」</text>
+  <text x="754" y="250" text-anchor="middle" font-size="10" fill="#8b91b8">「苹果」这名字是人后来起的</text>
+
+  <text x="450" y="318" text-anchor="middle" font-size="11" fill="#8b91b8">关键只有一点：<tspan fill="#ffc069" font-weight="600">数据里没有标准答案</tspan>，模型靠「相似度」自己分组——这就是聚类</text>
+  </svg>
+  </div>
+
+  <section>
+    <h2><span class="no">01</span>大白话版</h2>
+    <ul>
+      <li><span class="o">① 给一堆没答案的数据</span>：比如一筐没贴标签的水果，或几万条没分类的顾客消费记录——没人告诉模型「这是什么」。</li>
+      <li><span class="p">② 模型自己找相似</span>：按特征两两比划（颜色、形状、大小，或消费金额、下单时间），像的归一堆，不像的分开。</li>
+      <li><span class="g">③ 自动分成几堆</span>：模型只说「这三堆互相不像」。每堆是什么要人来看：哦，这堆是苹果、那堆是「夜猫子剁手党」——名字是人起的。</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2><span class="no">02</span>训练过程（以聚类为例）</h2>
+    <ul>
+      <li><span class="o">第 0 步：定堆数、选组长</span>：先告诉模型「分 3 堆」（K=3），随机点 3 个水果当「组长」（堆中心）——开局全靠瞎指。</li>
+      <li><span class="p">第 1 轮</span>：每个水果找「离我最近的组长」入堆 → 组长挪到本堆正中间 → 这时堆还很混（苹果香蕉在一堆）。</li>
+      <li><span class="p">第 5 轮</span>：重新找组长、再挪中心 → 苹果基本归一堆了，香蕉还剩几个站错队。</li>
+      <li><span class="g">第 10 轮</span>：没有水果再换堆、中心不再移动 → <strong>收敛</strong>，训练结束 ✓</li>
+      <li><strong>每轮就干两件事</strong>：按距离重新分堆（分配 Assignment）→ 把中心挪到本堆正中间（更新 Update）。</li>
+      <li><span class="r">和监督学习的根本区别</span>：训练过程没有「对错」——停下来的标准是「不再变」（收敛），而不是「全做对」；也没有准确率，只有堆分得纯不纯。</li>
+    </ul>
+    <div class="fig" style="margin-top:16px">
+    <svg xmlns="http://www.w3.org/2000/svg" width="900" height="210" viewBox="0 0 900 210" font-family="-apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif">
+    <defs>
+      <marker id="mm-arrG2" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0,0 L7,3.5 L0,7 z" fill="#3ecf8e"/></marker>
+    </defs>
+    <rect x="0" y="0" width="900" height="210" rx="16" fill="#0f1433" stroke="#2a3060"/>
+
+    <rect x="350" y="24" width="200" height="44" rx="12" fill="#1a1f42" stroke="#3ecf8e" stroke-opacity="0.55"/>
+    <text x="450" y="51" text-anchor="middle" font-size="11.5" fill="#c3c9e8"><tspan fill="#7fe3b0" font-weight="700">①</tspan> 每个水果找最近的组长</text>
+
+    <rect x="640" y="88" width="200" height="44" rx="12" fill="#1a1f42" stroke="#3ecf8e" stroke-opacity="0.55"/>
+    <text x="740" y="115" text-anchor="middle" font-size="11.5" fill="#c3c9e8"><tspan fill="#7fe3b0" font-weight="700">②</tspan> 组长挪到本堆正中间</text>
+
+    <rect x="350" y="152" width="200" height="44" rx="12" fill="#1a1f42" stroke="#3ecf8e" stroke-opacity="0.55"/>
+    <text x="450" y="179" text-anchor="middle" font-size="11.5" fill="#c3c9e8"><tspan fill="#7fe3b0" font-weight="700">③</tspan> 水果重新找组长换堆</text>
+
+    <rect x="60" y="88" width="200" height="44" rx="12" fill="#1a1f42" stroke="#3ecf8e" stroke-opacity="0.55"/>
+    <text x="160" y="115" text-anchor="middle" font-size="11.5" fill="#c3c9e8"><tspan fill="#7fe3b0" font-weight="700">④</tspan> 堆越来越纯</text>
+
+    <path d="M 556,52 C 640,58 688,68 708,84" fill="none" stroke="#3ecf8e" stroke-width="1.8" marker-end="url(#mm-arrG2)"/>
+    <g>
+      <circle r="5" fill="#3ecf8e" opacity="0.3"><animateMotion dur="2s" begin="0s" repeatCount="indefinite" path="M 556,52 C 640,58 688,68 706,82"/><animate attributeName="opacity" values="0;0.35;0.35;0" keyTimes="0;0.2;0.8;1" dur="2s" begin="0s" repeatCount="indefinite"/></circle>
+      <circle r="2.2" fill="#7fe3b0"><animateMotion dur="2s" begin="0s" repeatCount="indefinite" path="M 556,52 C 640,58 688,68 706,82"/><animate attributeName="opacity" values="0;1;1;0" keyTimes="0;0.2;0.8;1" dur="2s" begin="0s" repeatCount="indefinite"/></circle>
+    </g>
+
+    <path d="M 708,138 C 686,152 630,162 556,168" fill="none" stroke="#3ecf8e" stroke-width="1.8" marker-end="url(#mm-arrG2)"/>
+    <g>
+      <circle r="5" fill="#3ecf8e" opacity="0.3"><animateMotion dur="2s" begin="0.5s" repeatCount="indefinite" path="M 706,140 C 686,152 630,162 558,166"/><animate attributeName="opacity" values="0;0.35;0.35;0" keyTimes="0;0.2;0.8;1" dur="2s" begin="0.5s" repeatCount="indefinite"/></circle>
+      <circle r="2.2" fill="#7fe3b0"><animateMotion dur="2s" begin="0.5s" repeatCount="indefinite" path="M 706,140 C 686,152 630,162 558,166"/><animate attributeName="opacity" values="0;1;1;0" keyTimes="0;0.2;0.8;1" dur="2s" begin="0.5s" repeatCount="indefinite"/></circle>
+    </g>
+
+    <path d="M 344,168 C 270,162 214,152 192,138" fill="none" stroke="#3ecf8e" stroke-width="1.8" marker-end="url(#mm-arrG2)"/>
+    <g>
+      <circle r="5" fill="#3ecf8e" opacity="0.3"><animateMotion dur="2s" begin="1s" repeatCount="indefinite" path="M 342,166 C 270,162 214,152 194,140"/><animate attributeName="opacity" values="0;0.35;0.35;0" keyTimes="0;0.2;0.8;1" dur="2s" begin="1s" repeatCount="indefinite"/></circle>
+      <circle r="2.2" fill="#7fe3b0"><animateMotion dur="2s" begin="1s" repeatCount="indefinite" path="M 342,166 C 270,162 214,152 194,140"/><animate attributeName="opacity" values="0;1;1;0" keyTimes="0;0.2;0.8;1" dur="2s" begin="1s" repeatCount="indefinite"/></circle>
+    </g>
+
+    <path d="M 192,84 C 214,68 270,58 344,52" fill="none" stroke="#3ecf8e" stroke-width="1.8" marker-end="url(#mm-arrG2)"/>
+    <g>
+      <circle r="5" fill="#3ecf8e" opacity="0.3"><animateMotion dur="2s" begin="1.5s" repeatCount="indefinite" path="M 194,82 C 214,68 270,58 342,54"/><animate attributeName="opacity" values="0;0.35;0.35;0" keyTimes="0;0.2;0.8;1" dur="2s" begin="1.5s" repeatCount="indefinite"/></circle>
+      <circle r="2.2" fill="#7fe3b0"><animateMotion dur="2s" begin="1.5s" repeatCount="indefinite" path="M 194,82 C 214,68 270,58 342,54"/><animate attributeName="opacity" values="0;1;1;0" keyTimes="0;0.2;0.8;1" dur="2s" begin="1.5s" repeatCount="indefinite"/></circle>
+    </g>
+
+    <text x="450" y="103" text-anchor="middle" font-size="22">🔁</text>
+    <text x="450" y="126" text-anchor="middle" font-size="10" fill="#8b91b8">直到没人换堆（收敛）</text>
+    </svg>
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="no">03</span>关键认知</h2>
+    <ul>
+      <li><strong>「无监督」＝数据没有标准答案</strong>：和监督学习的唯一区别就在这。没答案可对，模型靠的是「相似度」——同堆尽量像、异堆尽量不像。</li>
+      <li><span class="r">常见误会：聚类 ≠ 分类</span>：模型分完堆<strong>并不知道每堆是什么</strong>，「这堆叫苹果」是人解读后起的名。所以它不会直接说「新水果是苹果」，只会说「它和这堆最像」。</li>
+      <li><strong>常见任务（面试考点）</strong>：聚类（顾客分群）、降维（把 100 个特征压成 2 维好画图）、异常检测（揪出和大家都不像的离群点，如信用卡盗刷）。</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2><span class="no">04</span>和监督学习对比</h2>
+    <table>
+      <tr><th>对比项</th><th>监督学习</th><th>无监督学习</th></tr>
+      <tr><td>数据</td><td>题目＋标准答案（有标签）</td><td>只有题目（无标签）</td></tr>
+      <tr><td>学什么</td><td>学「题目 → 答案」的对应关系</td><td>学数据本身的结构与规律</td></tr>
+      <tr><td>典型任务</td><td>分类、回归</td><td>聚类、降维、异常检测</td></tr>
+      <tr><td>结果好不好</td><td>对错分明，有答案可对</td><td>没有标准答案，好坏靠人解读</td></tr>
+      <tr><td>类比</td><td>带答案的练习册</td><td>一筐杂物自己整理归类</td></tr>
+    </table>
+  </section>
+
+  <div class="tip">面试一句话：无监督学习＝数据没有标准答案，模型靠相似度自己把数据分组、找结构。</div>
+
+  <p class="nav"><a href="../监督学习/监督学习.html">← 相关笔记：监督学习</a></p>
+  <p class="footer">单文件版：HTML + SMIL 动画（无 JavaScript、无外部依赖），双击即可在浏览器中播放。</p>
+</div>
+</body>
+</html>
