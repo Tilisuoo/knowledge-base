@@ -234,7 +234,22 @@
   </section>
 
   <section>
-    <h2><span class="no">04</span>三种学习类型对比</h2>
+    <h2><span class="no">04</span>使用场景</h2>
+    <table>
+      <tr><th>场景</th><th>为什么答案贵</th><th>白捡的数据</th></tr>
+      <tr><td>医疗影像</td><td>标肿瘤要放射科专家，一天标不了几张</td><td>医院 CT 片堆积如山</td></tr>
+      <tr><td>语音识别</td><td>要人逐句听写、校对</td><td>原始录音到处都是</td></tr>
+      <tr><td>工业质检</td><td>缺陷要老师傅认定，缺陷样本稀少</td><td>流水线上的照片无限拍</td></tr>
+      <tr><td>自动驾驶</td><td>行人车辆要一帧帧画框</td><td>行车记录仪视频海量</td></tr>
+      <tr><td>法律 / 合同文本</td><td>标风险条款要律师</td><td>未标注的合同海量</td></tr>
+    </table>
+    <ul style="margin-top:12px">
+      <li><strong>判断标准</strong>：答案要专家标、又贵又慢，但没答案的数据遍地都是 → 用半监督学习。</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2><span class="no">05</span>三种学习类型对比</h2>
     <table>
       <tr><th>对比项</th><th>监督学习</th><th>半监督学习</th><th>无监督学习</th></tr>
       <tr><td>数据</td><td>全部有答案</td><td>少量有答案＋大量没答案</td><td>全都没答案</td></tr>

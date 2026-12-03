@@ -226,7 +226,22 @@
   </section>
 
   <section>
-    <h2><span class="no">04</span>四种学习类型对比</h2>
+    <h2><span class="no">04</span>使用场景</h2>
+    <table>
+      <tr><th>场景</th><th>智能体做什么动作</th><th>奖励是什么</th></tr>
+      <tr><td>游戏 AI（AlphaGo）</td><td>落哪一子</td><td>赢棋 ＋1 / 输棋 −1</td></tr>
+      <tr><td>机器人控制</td><td>电机怎么转</td><td>不摔倒、向前走、抓到东西</td></tr>
+      <tr><td>推荐 / 信息流</td><td>推哪条内容</td><td>点击、停留时长、长期留存</td></tr>
+      <tr><td>数据中心降温</td><td>风扇、温度怎么调</td><td>省电 ＋ 设备不宕机（DeepMind 给谷歌省 40% 制冷电）</td></tr>
+      <tr><td>大模型对齐（RLHF）</td><td>生成哪句话</td><td>人类点赞 / 点踩</td></tr>
+    </table>
+    <ul style="margin-top:12px">
+      <li><strong>判断标准</strong>：没有标准动作、只有事后奖励，而且要连续做决策（一步影响下一步）→ 用强化学习。</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2><span class="no">05</span>四种学习类型对比</h2>
     <table>
       <tr><th>对比项</th><th>监督学习</th><th>半监督学习</th><th>无监督学习</th><th>强化学习</th></tr>
       <tr><td>有没有答案</td><td>全有</td><td>少量有</td><td>没有</td><td>没有答案，只有奖励</td></tr>

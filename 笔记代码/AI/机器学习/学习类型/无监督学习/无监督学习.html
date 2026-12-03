@@ -216,7 +216,22 @@
   </section>
 
   <section>
-    <h2><span class="no">04</span>和监督学习对比</h2>
+    <h2><span class="no">04</span>使用场景</h2>
+    <table>
+      <tr><th>场景</th><th>数据（没答案）</th><th>模型找出的结构</th></tr>
+      <tr><td>顾客分群</td><td>消费金额、下单时间</td><td>自动分成「夜猫子剁手党」「周末囤货族」</td></tr>
+      <tr><td>异常检测</td><td>刷卡流水、设备指标</td><td>揪出和大家都不像的 → 疑似盗刷 / 故障</td></tr>
+      <tr><td>商品 / 新闻聚类</td><td>商品特征、新闻正文</td><td>相似的归一类（猜你喜欢）</td></tr>
+      <tr><td>降维可视化</td><td>100 个特征的用户数据</td><td>压成 2 维画成散点图</td></tr>
+      <tr><td>话题发现</td><td>海量新闻 / 帖子</td><td>自动归纳出几大主题</td></tr>
+    </table>
+    <ul style="margin-top:12px">
+      <li><strong>判断标准</strong>：只有数据没有答案，想让模型自己找结构（分堆 / 压缩 / 找异类）→ 用无监督学习。</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2><span class="no">05</span>和监督学习对比</h2>
     <table>
       <tr><th>对比项</th><th>监督学习</th><th>无监督学习</th></tr>
       <tr><td>数据</td><td>题目＋标准答案（有标签）</td><td>只有题目（无标签）</td></tr>

@@ -51,6 +51,11 @@
     padding: 12px 16px; border-radius: 10px;
     background: rgba(246, 160, 77, 0.08); color: #f2b57c; border: 1px solid rgba(246, 160, 77, 0.3);
   }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--border); color: #c3c9e8; line-height: 1.7; }
+  th { color: #fff; font-weight: 600; background: rgba(255,255,255,.03); }
+  tr:last-child td { border-bottom: none; }
+  td:first-child, th:first-child { color: #e9ecff; font-weight: 600; white-space: nowrap; }
   .nav { margin-top: 28px; text-align: center; font-size: 13px; }
   .nav a { color: #93b4f5; text-decoration: none; margin: 0 10px; }
   .nav a:hover { text-decoration: underline; }
@@ -193,6 +198,21 @@
     <ul>
       <li><strong>「监督」＝数据自带标准答案</strong>：不是有人在旁边盯着，而是每道题都附答案，模型靠「对答案」纠错。这是它和无监督学习（没答案）的唯一区别。</li>
       <li><span class="r">一个提醒</span>：答案标错，模型必学歪——所以监督学习里，<strong>标注质量比模型本身还重要</strong>。</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2><span class="no">04</span>使用场景</h2>
+    <table>
+      <tr><th>场景</th><th>题目（输入）</th><th>答案（标签）</th></tr>
+      <tr><td>人脸识别门禁</td><td>一张人脸照片</td><td>这是谁</td></tr>
+      <tr><td>垃圾邮件过滤</td><td>一封邮件</td><td>垃圾 / 正常</td></tr>
+      <tr><td>房价预测（回归）</td><td>面积、地段、楼层</td><td>历史成交价</td></tr>
+      <tr><td>语音转文字</td><td>一段语音</td><td>对应的文字稿</td></tr>
+      <tr><td>医学影像诊断</td><td>一张 CT 片</td><td>医生写的诊断结果</td></tr>
+    </table>
+    <ul style="margin-top:12px">
+      <li><strong>判断标准</strong>：能用历史数据攒出「题目＋答案」的练习册，且答案明确 → 用监督学习。答案是类别叫<strong>分类</strong>，答案是数字叫<strong>回归</strong>。</li>
     </ul>
   </section>
 
